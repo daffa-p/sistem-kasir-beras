@@ -1,8 +1,9 @@
-<?php
+﻿<?php
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\StokController;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', function () {
@@ -23,6 +24,10 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:admin')->prefix('admin')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'admin'])->name('admin.dashboard');
+
+        Route::get('/stok', [StokController::class, 'index'])->name('admin.stok.index');
+        Route::post('/stok/sesuaikan', [StokController::class, 'sesuaikan'])->name('admin.stok.sesuaikan');
+        Route::get('/riwayat-stok', [StokController::class, 'riwayat'])->name('admin.riwayat-stok.index');
     });
 
     Route::middleware('role:kasir')->prefix('kasir')->group(function () {

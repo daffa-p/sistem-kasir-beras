@@ -9,7 +9,7 @@
         <a href="#" class="nav-link">
             <i class="bi bi-box-seam"></i> Data Beras
         </a>
-        <a href="#" class="nav-link">
+        <a href="{{ route('admin.stok.index') }}" class="nav-link">
             <i class="bi bi-arrow-left-right"></i> Manajemen Stok
         </a>
         <a href="#" class="nav-link">
