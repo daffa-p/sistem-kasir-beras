@@ -60,4 +60,9 @@ class Penjualan extends Model
             'id_penjualan'
         );
     }
+
+    public function struk(): HasMany
+    {
+        return $this->hasMany(Struk::class, 'id_penjualan', 'id_penjualan');
+    }
 }
