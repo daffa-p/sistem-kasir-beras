@@ -34,6 +34,15 @@ class Penjualan extends Model
         );
     }
 
+    public function statusPenjualan(): BelongsTo
+    {
+        return $this->belongsTo(
+            StatusPenjualan::class,
+            'id_status',
+            'id_status'
+        );
+    }
+
     public function detailPenjualan(): HasMany
     {
         return $this->hasMany(
