@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use App\Contracts\Navigation\NavigationProvider;
 use App\Contracts\Repositories\PenggunaRepositoryInterface;
 use App\Contracts\Services\ImageStorageInterface;
 use App\Models\Pengguna;
