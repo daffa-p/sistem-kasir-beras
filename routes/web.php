@@ -1,9 +1,14 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PenjualanController;
+use App\Http\Controllers\PenggunaController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('welcome');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -102,3 +107,14 @@ Route::middleware('auth')->group(function () {
         });
 
 });
+   
+// Manajemen Data Pengguna (otorisasi Admin melalui PenggunaPolicy)
+Route::middleware(['auth'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::resource('pengguna', PenggunaController::class);
+        Route::patch('pengguna/{pengguna}/status', [PenggunaController::class, 'toggleStatus'])
+            ->name('pengguna.toggle-status');
+    });
+    
