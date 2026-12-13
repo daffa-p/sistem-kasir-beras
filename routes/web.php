@@ -3,8 +3,16 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PenjualanController;
+
+/*
+|--------------------------------------------------------------------------
+| Route Guest
+|--------------------------------------------------------------------------
+*/
 
 Route::middleware('guest')->group(function () {
+
     Route::get('/login', function () {
         return view('auth.login');
     })->name('login');
@@ -12,24 +20,85 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])
         ->middleware('throttle:5,1')
         ->name('login.process');
+
 });
 
+/*
+|--------------------------------------------------------------------------
+| Route Pengguna Login
+|--------------------------------------------------------------------------
+*/
+
 Route::middleware('auth')->group(function () {
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->name('logout');
 
     Route::get('/profil', function () {
-        return view('admin.dashboard'); // Sesuaikan dengan view profil Anda nanti
+        return view('admin.dashboard');
     })->name('profil.index');
 
-    Route::middleware('role:admin')->prefix('admin')->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'admin'])->name('admin.dashboard');
-    });
+    /*
+    |--------------------------------------------------------------------------
+    | Dashboard Admin
+    |--------------------------------------------------------------------------
+    */
 
-    Route::middleware('role:kasir')->prefix('kasir')->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'kasir'])->name('kasir.dashboard');
-    });
+    Route::middleware('role:admin')
+        ->prefix('admin')
+        ->group(function () {
 
-    Route::middleware('role:pemilik,pemilik toko,pemilik_toko')->prefix('pemilik')->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'pemilik'])->name('pemilik.dashboard');
-    });
+            Route::get('/dashboard', [DashboardController::class, 'admin'])
+                ->name('admin.dashboard');
+
+        });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Fitur Kasir
+    |--------------------------------------------------------------------------
+    */
+
+    Route::middleware('role:kasir')
+        ->prefix('kasir')
+        ->name('kasir.')
+        ->group(function () {
+
+            // Dashboard Kasir
+            Route::get('/dashboard', [DashboardController::class, 'kasir'])
+                ->name('dashboard');
+
+            // Halaman Transaksi
+            Route::get('/transaksi', [PenjualanController::class, 'index'])
+                ->name('transaksi');
+
+            // Simpan Transaksi dan Pembayaran
+            Route::post('/transaksi', [PenjualanController::class, 'store'])
+                ->name('transaksi.store');
+
+            // Riwayat Transaksi
+            Route::get('/riwayat', [PenjualanController::class, 'riwayat'])
+                ->name('riwayat');
+
+            // Cetak dan Lihat Struk
+            Route::get('/struk/{penjualan}', [PenjualanController::class, 'struk'])
+                ->name('struk');
+
+        });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Dashboard Pemilik
+    |--------------------------------------------------------------------------
+    */
+
+    Route::middleware('role:pemilik,pemilik toko,pemilik_toko')
+        ->prefix('pemilik')
+        ->group(function () {
+
+            Route::get('/dashboard', [DashboardController::class, 'pemilik'])
+                ->name('pemilik.dashboard');
+
+        });
+
 });
