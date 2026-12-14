@@ -7,6 +7,14 @@ use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
+    public function admin(){
+        return view('admin.dashboard');
+    }
+
+    public function kasir(){
+        return view('kasir.dashboard');
+    }
+
     public function pemilik()
     {
         $hariIni = Carbon::today();
