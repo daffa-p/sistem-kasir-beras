@@ -120,11 +120,27 @@
                     </thead>
                     <tbody>
                         @forelse ($riwayatList as $row)
+                            @php
+                                $jumlahFmt = number_format((float) $row->jumlah_kg, 2);
+                                $prefixJumlah = match ($row->jenis_perubahan) {
+                                    'masuk' => '+',
+                                    'keluar' => '-',
+                                    default => '±',
+                                };
+                            @endphp
                             <tr>
                                 <td>{{ optional($row->tanggal)->format('d/m/Y H:i') }}</td>
                                 <td class="fw-semibold">{{ $row->beras->nama_beras ?? '-' }}</td>
-                                <td><span class="badge bg-success-subtle text-success border border-success-subtle">{{ ucfirst($row->jenis_perubahan) }}</span></td>
-                                <td>{{ number_format((float) $row->jumlah_kg, 2) }} kg</td>
+                                <td>
+                                    @if ($row->jenis_perubahan === 'masuk')
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Masuk</span>
+                                    @elseif ($row->jenis_perubahan === 'keluar')
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Keluar</span>
+                                    @else
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Penyesuaian</span>
+                                    @endif
+                                </td>
+                                <td>{{ $prefixJumlah }}{{ $jumlahFmt }} kg</td>
                                 <td>{{ number_format((float) $row->stok_sebelum, 2) }} kg</td>
                                 <td class="fw-bold">{{ number_format((float) $row->stok_sesudah, 2) }} kg</td>
                                 <td>{{ $row->pengguna->nama ?? '-' }}</td>

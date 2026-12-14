@@ -1,13 +1,32 @@
 <?php
+
 namespace App\Services;
 
 use App\Models\Beras;
 use App\Models\RiwayatStok;
+use App\Services\Stok\PenyesuaianStokStrategy;
+use App\Services\Stok\StokKeluarStrategy;
+use App\Services\Stok\StokMasukStrategy;
+use App\Services\Stok\StrategiPerubahanStokInterface;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 class StokService
 {
+    /**
+     * @var array<string, StrategiPerubahanStokInterface>
+     */
+    private array $strategi;
+
+    public function __construct(?array $strategi = null)
+    {
+        $this->strategi = $strategi ?? [
+            'masuk' => new StokMasukStrategy(),
+            'keluar' => new StokKeluarStrategy(),
+            'penyesuaian' => new PenyesuaianStokStrategy(),
+        ];
+    }
+
     public function ubahStok(
         int $idBeras,
         int $idPengguna,
@@ -17,22 +36,26 @@ class StokService
         ?float $stokTarget = null,
         ?string $tanggal = null
     ): RiwayatStok {
-        $jumlah = (float) $jumlahKg;
+        $keteranganBersih = trim($keterangan);
 
-        if ($jenisPerubahan !== 'penyesuaian' && $jumlah <= 0) {
-            throw new InvalidArgumentException('Jumlah perubahan stok harus lebih dari 0 kg.');
-        }
-
-        if (trim($keterangan) === '') {
+        if ($keteranganBersih === '') {
             throw new InvalidArgumentException('Keterangan perubahan stok wajib diisi.');
         }
+
+        if (! isset($this->strategi[$jenisPerubahan])) {
+            throw new InvalidArgumentException('Jenis perubahan stok tidak valid.');
+        }
+
+        $strategi = $this->strategi[$jenisPerubahan];
+        $jumlah = (float) $jumlahKg;
 
         return DB::transaction(function () use (
             $idBeras,
             $idPengguna,
             $jenisPerubahan,
+            $strategi,
             $jumlah,
-            $keterangan,
+            $keteranganBersih,
             $stokTarget,
             $tanggal
         ) {
@@ -40,35 +63,9 @@ class StokService
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            $stokSebelum = (float) $beras->stok_kg;
-
-            if ($jenisPerubahan === 'masuk') {
-                $stokSesudah = round($stokSebelum + $jumlah, 2);
-                $jumlahTercatat = round($jumlah, 2);
-            } elseif ($jenisPerubahan === 'keluar') {
-                $stokSesudah = round($stokSebelum - $jumlah, 2);
-                $jumlahTercatat = round($jumlah, 2);
-            } elseif ($jenisPerubahan === 'penyesuaian') {
-                if ($stokTarget !== null) {
-                    if ($stokTarget < 0) {
-                        throw new InvalidArgumentException('Stok hasil penyesuaian tidak boleh negatif.');
-                    }
-                    $stokSesudah = round($stokTarget, 2);
-                    $jumlahTercatat = round(abs($stokSesudah - $stokSebelum), 2);
-                } else {
-                    if ($jumlah <= 0) {
-                        throw new InvalidArgumentException('Jumlah penyesuaian stok harus lebih dari 0 kg.');
-                    }
-                    $stokSesudah = round($stokSebelum + $jumlah, 2);
-                    $jumlahTercatat = round($jumlah, 2);
-                }
-            } else {
-                throw new InvalidArgumentException('Jenis perubahan stok tidak valid.');
-            }
-
-            if ($stokSesudah < 0) {
-                throw new InvalidArgumentException('Stok beras tidak mencukupi; stok akhir tidak boleh negatif.');
-            }
+            $stokSebelum = round((float) $beras->stok_kg, 2);
+            $stokSesudah = $strategi->hitungStokSesudah($stokSebelum, $jumlah, $stokTarget);
+            $jumlahTercatat = $strategi->hitungJumlahTercatat($stokSebelum, $stokSesudah, $jumlah);
 
             $beras->update([
                 'stok_kg' => $stokSesudah,
@@ -81,7 +78,7 @@ class StokService
                 'jumlah_kg' => $jumlahTercatat,
                 'stok_sebelum' => $stokSebelum,
                 'stok_sesudah' => $stokSesudah,
-                'keterangan' => $keterangan,
+                'keterangan' => $keteranganBersih,
                 'tanggal' => $tanggal ?? now(),
             ]);
         });
