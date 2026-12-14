@@ -5,6 +5,7 @@ namespace Tests\Unit;
 use App\Models\Pengguna;
 use App\Repositories\EloquentPenggunaRepository;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -17,7 +18,20 @@ class EloquentPenggunaRepositoryTest extends TestCase
     {
         parent::setUp();
 
+        Schema::dropIfExists('riwayat_stok');
+        Schema::dropIfExists('penjualan');
         Schema::dropIfExists('pengguna');
+
+        Schema::create('penjualan', function (Blueprint $table): void {
+            $table->id('id_penjualan');
+            $table->unsignedBigInteger('id_pengguna');
+        });
+
+        Schema::create('riwayat_stok', function (Blueprint $table): void {
+            $table->id('id_riwayat_stok');
+            $table->unsignedBigInteger('id_pengguna');
+        });
+
         Schema::create('pengguna', function (Blueprint $table): void {
             $table->id('id_pengguna');
             $table->string('nama', 100);
@@ -62,6 +76,28 @@ class EloquentPenggunaRepositoryTest extends TestCase
         // Pastikan kolom password tidak dipilih dalam hasil pagination
         $firstItem = $kombinasi->items()[0];
         $this->assertArrayNotHasKey('password', $firstItem->getAttributes());
+    }
+
+    public function test_daftar_pengguna_memuat_indikator_riwayat_dalam_query_paginasi(): void
+    {
+        $adminId = Pengguna::query()
+            ->where('username', 'admin_toko')
+            ->value('id_pengguna');
+
+        DB::table('penjualan')->insert(['id_pengguna' => $adminId]);
+
+        $admin = $this->repository
+            ->paginateWithFilters(['search' => 'admin_toko'], 10)
+            ->items()[0];
+
+        $kasir = $this->repository
+            ->paginateWithFilters(['search' => 'siti_kasir'], 10)
+            ->items()[0];
+
+        $this->assertTrue((bool) $admin->memiliki_riwayat_penjualan);
+        $this->assertFalse((bool) $admin->memiliki_riwayat_stok);
+        $this->assertFalse((bool) $kasir->memiliki_riwayat_penjualan);
+        $this->assertFalse((bool) $kasir->memiliki_riwayat_stok);
     }
 
     private function seedPengguna(): void
