@@ -2,6 +2,7 @@
     $pengguna = $pengguna ?? null;
     $isEdit = $isEdit ?? $pengguna !== null;
     $fotoProfilUrl = $fotoProfilUrl ?? null;
+    $isSelf = $isSelf ?? false;
 @endphp
 
 <div class="row g-3">
@@ -70,6 +71,9 @@
             >
                 <i class="bi bi-eye" aria-hidden="true"></i>
             </button>
+            @error('password')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
         </div>
         <div class="form-text">
             @if ($isEdit)
@@ -78,9 +82,6 @@
                 Minimal 8 karakter.
             @endif
         </div>
-        @error('password')
-            <div class="invalid-feedback">{{ $message }}</div>
-        @enderror
     </div>
 
     <div class="col-md-6">
@@ -112,19 +113,23 @@
             >
                 <i class="bi bi-eye" aria-hidden="true"></i>
             </button>
+            @error('password')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
         </div>
-        @error('password')
-            <div class="invalid-feedback">{{ $message }}</div>
-        @enderror
     </div>
 
     <div class="col-md-6">
         <label for="role" class="form-label fw-semibold">Role <span class="text-danger">*</span></label>
+        @if ($isSelf)
+            <input type="hidden" name="role" value="{{ old('role', $pengguna->role) }}">
+        @endif
         <select
             class="form-select @error('role') is-invalid @enderror"
             id="role"
             name="role"
             required
+            @disabled($isSelf)
         >
             @foreach ($roleOptions as $value => $label)
                 <option value="{{ $value }}"
@@ -136,15 +141,22 @@
         @error('role')
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
+        @if ($isSelf)
+            <div class="form-text">Role akun sendiri tidak dapat diubah.</div>
+        @endif
     </div>
 
     <div class="col-md-6">
         <label for="status_akun" class="form-label fw-semibold">Status Akun <span class="text-danger">*</span></label>
+        @if ($isSelf)
+            <input type="hidden" name="status_akun" value="{{ old('status_akun', $pengguna->status_akun) }}">
+        @endif
         <select
             class="form-select @error('status_akun') is-invalid @enderror"
             id="status_akun"
             name="status_akun"
             required
+            @disabled($isSelf)
         >
             @foreach ($statusOptions as $value => $label)
                 <option value="{{ $value }}"
@@ -156,6 +168,9 @@
         @error('status_akun')
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
+        @if ($isSelf)
+            <div class="form-text">Status akun sendiri tidak dapat dinonaktifkan.</div>
+        @endif
     </div>
 
     <div class="col-md-6">
