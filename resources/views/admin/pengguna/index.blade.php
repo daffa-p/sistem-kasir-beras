@@ -2,7 +2,6 @@
 
 @section('title', 'Manajemen Pengguna')
 @section('header_title', 'Manajemen Pengguna')
-@section('header_subtitle', 'Kelola akun pengguna, role, status, dan informasi kontak')
 
 @section('content')
 @php
