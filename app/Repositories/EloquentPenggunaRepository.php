@@ -106,11 +106,6 @@ class EloquentPenggunaRepository implements PenggunaRepositoryInterface
         return $this->findById((int) $pengguna->id_pengguna) ?? $pengguna->fresh()->makeHidden(['password', 'remember_token']);
     }
 
-    public function delete(Pengguna $pengguna): bool
-    {
-        return (bool) $pengguna->delete();
-    }
-
     public function hasTransactionHistory(int $idPengguna): bool
     {
         return DB::table('penjualan')

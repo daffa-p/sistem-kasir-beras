@@ -282,30 +282,43 @@ class PenggunaServiceTest extends TestCase
         $this->service->toggleStatus($admin, 1);
     }
 
-    public function test_delete_menolak_jika_pengguna_memiliki_riwayat_transaksi_atau_stok(): void
+    public function test_toggle_status_mengizinkan_pengguna_dengan_histori_dinonaktifkan(): void
     {
         $kasir = $this->makePengguna(5, 'kasir', 'aktif');
 
-        $this->repository->shouldReceive('hasTransactionHistory')->once()->with(5)->andReturnTrue();
-        $this->repository->shouldNotReceive('delete');
+        $this->repository
+            ->shouldReceive('update')
+            ->once()
+            ->withArgs(function (Pengguna $model, array $payload): bool {
+                return $model->id_pengguna === 5
+                    && $payload === ['status_akun' => 'nonaktif'];
+            })
+            ->andReturn($this->makePengguna(5, 'kasir', 'nonaktif'));
 
-        $this->expectException(DomainException::class);
+        $this->repository->shouldNotReceive('hasTransactionHistory');
+        $this->repository->shouldNotReceive('hasStockHistory');
 
-        $this->service->delete($kasir, 1);
+        $updated = $this->service->toggleStatus($kasir, 1);
+
+        $this->assertSame('nonaktif', $updated->status_akun);
     }
 
-    public function test_delete_menghapus_pengguna_dan_foto_jika_tidak_ada_riwayat(): void
+    public function test_toggle_status_mengizinkan_pengguna_nonaktif_diaktifkan(): void
     {
-        $kasir = $this->makePengguna(6, 'kasir', 'nonaktif', 'profil/kasir.jpg');
+        $kasir = $this->makePengguna(6, 'kasir', 'nonaktif');
 
-        $this->repository->shouldReceive('hasTransactionHistory')->once()->with(6)->andReturnFalse();
-        $this->repository->shouldReceive('hasStockHistory')->once()->with(6)->andReturnFalse();
-        $this->repository->shouldReceive('delete')->once()->with($kasir)->andReturnTrue();
-        $this->imageStorage->shouldReceive('delete')->once()->with('profil/kasir.jpg')->andReturnTrue();
+        $this->repository
+            ->shouldReceive('update')
+            ->once()
+            ->withArgs(function (Pengguna $model, array $payload): bool {
+                return $model->id_pengguna === 6
+                    && $payload === ['status_akun' => 'aktif'];
+            })
+            ->andReturn($this->makePengguna(6, 'kasir', 'aktif'));
 
-        $this->service->delete($kasir, 1);
+        $updated = $this->service->toggleStatus($kasir, 1);
 
-        $this->assertTrue(true);
+        $this->assertSame('aktif', $updated->status_akun);
     }
 
     private function makePengguna(int $id, string $role, string $status, ?string $foto = null): Pengguna

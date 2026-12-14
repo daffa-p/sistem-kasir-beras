@@ -158,29 +158,6 @@ class PenggunaService
     }
 
     /**
-     * Menghapus pengguna jika tidak dipakai akun sendiri dan tidak memiliki histori transaksi/stok.
-     */
-    public function delete(Pengguna $pengguna, int|string|null $actorId = null): void
-    {
-        if ($this->isSelfTarget($pengguna, $actorId)) {
-            throw new DomainException('Admin tidak diperbolehkan menghapus akunnya sendiri.');
-        }
-
-        if ($this->hasActivityHistory($pengguna)) {
-            throw new DomainException(
-                'Pengguna sudah memiliki riwayat transaksi atau riwayat stok dan tidak dapat dihapus permanen. Silakan nonaktifkan akun ini.'
-            );
-        }
-
-        $photoPath = $pengguna->foto_profil;
-        $deleted = $this->penggunaRepository->delete($pengguna);
-
-        if ($deleted) {
-            $this->imageStorage->delete($photoPath);
-        }
-    }
-
-    /**
      * Memeriksa apakah pengguna sudah tercatat pada penjualan atau riwayat stok.
      */
     public function hasActivityHistory(Pengguna $pengguna): bool

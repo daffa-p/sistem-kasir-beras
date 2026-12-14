@@ -26,7 +26,6 @@ class PenggunaPolicyTest extends TestCase
         $this->assertTrue($this->policy->create($admin));
         $this->assertTrue($this->policy->update($admin, $target));
         $this->assertTrue($this->policy->toggleStatus($admin, $target));
-        $this->assertTrue($this->policy->delete($admin, $target));
     }
 
     public function test_admin_nonaktif_ditolak(): void
@@ -39,7 +38,6 @@ class PenggunaPolicyTest extends TestCase
         $this->assertFalse($this->policy->create($adminNonaktif));
         $this->assertFalse($this->policy->update($adminNonaktif, $target));
         $this->assertFalse($this->policy->toggleStatus($adminNonaktif, $target));
-        $this->assertFalse($this->policy->delete($adminNonaktif, $target));
     }
 
     public function test_kasir_dan_pemilik_ditolak(): void
@@ -54,7 +52,6 @@ class PenggunaPolicyTest extends TestCase
             $this->assertFalse($this->policy->create($actor));
             $this->assertFalse($this->policy->update($actor, $target));
             $this->assertFalse($this->policy->toggleStatus($actor, $target));
-            $this->assertFalse($this->policy->delete($actor, $target));
         }
     }
 
