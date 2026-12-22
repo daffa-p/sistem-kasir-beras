@@ -22,6 +22,24 @@ class Beras extends Model
         'status_beras',
     ];
 
+    // Relasi ke kategori
+    public function kategori()
+    {
+        return $this->belongsTo(
+            KategoriBeras::class,
+            'id_kategori',
+            'id_kategori'
+        );
+    }
+
+    // Relasi ke riwayat stok
+    public function riwayatStok()
+    {
+        return $this->hasMany(
+            RiwayatStok::class,
+            'id_beras',
+            'id_beras'
+        );
     protected $casts = [
         'harga_per_kg' => 'decimal:2',
         'stok_kg' => 'decimal:2',

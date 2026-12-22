@@ -5,6 +5,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\PenjualanController;
+use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\StokController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -40,13 +42,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 
-    Route::get('/profil', function () {
-        return view('admin.dashboard');
-    })->name('profil.index');
+    Route::get('/profil', [ProfilController::class, 'index'])
+        ->name('profil.index');
+    Route::put('/profil', [ProfilController::class, 'update'])
+        ->name('profil.update');
 
     /*
     |--------------------------------------------------------------------------
-    | Dashboard Admin
+    | Dashboard & Fitur Admin
     |--------------------------------------------------------------------------
     */
 
@@ -56,6 +59,13 @@ Route::middleware('auth')->group(function () {
 
             Route::get('/dashboard', [DashboardController::class, 'admin'])
                 ->name('admin.dashboard');
+
+            Route::get('/stok', [StokController::class, 'index'])
+                ->name('admin.stok.index');
+            Route::post('/stok/sesuaikan', [StokController::class, 'sesuaikan'])
+                ->name('admin.stok.sesuaikan');
+            Route::get('/riwayat-stok', [StokController::class, 'riwayat'])
+                ->name('admin.riwayat-stok.index');
 
         });
 
@@ -104,9 +114,9 @@ Route::middleware('auth')->group(function () {
 
             Route::get('/dashboard', [DashboardController::class, 'pemilik'])
                 ->name('pemilik.dashboard');
-            
-             Route::get('/laporan', [LaporanController::class, 'index'])
-            ->name('pemilik.laporan');
+
+            Route::get('/laporan', [LaporanController::class, 'index'])
+                ->name('pemilik.laporan');
 
         });
 
