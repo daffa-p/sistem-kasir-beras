@@ -66,7 +66,7 @@
                 </p>
             </div>
             <div class="d-flex flex-wrap gap-2">
-                <a href="#" class="btn btn-light text-success fw-bold px-3">
+                <a href="" class="btn btn-light text-success fw-bold px-3">
                     <i class="bi bi-cart-plus me-1"></i> Transaksi Baru
                 </a>
                 <a href="#" class="btn btn-outline-light btn-sm align-self-center">

@@ -24,6 +24,8 @@ class AdminSidebarTest extends TestCase
 
         $dashboard = $this->get(route('admin.dashboard'))->assertOk();
         $profil = $this->get(route('profil.index'))->assertOk();
+        $manajemenStok = $this->get(route('admin.stok.index'))->assertOk();
+        $riwayatStok = $this->get(route('admin.riwayat-stok.index'))->assertOk();
 
         foreach ([
             route('admin.stok.index'),
@@ -31,9 +33,13 @@ class AdminSidebarTest extends TestCase
         ] as $url) {
             $dashboard->assertSee('href="'.$url.'"', false);
             $profil->assertSee('href="'.$url.'"', false);
+            $manajemenStok->assertSee('href="'.$url.'"', false);
+            $riwayatStok->assertSee('href="'.$url.'"', false);
         }
 
         $dashboard->assertSee('id="riceSidebar"', false);
         $profil->assertSee('id="riceSidebar"', false);
+        $manajemenStok->assertSee('id="riceSidebar"', false);
+        $riwayatStok->assertSee('id="riceSidebar"', false);
     }
 }
