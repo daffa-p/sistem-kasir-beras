@@ -1,7 +1,10 @@
 <?php
+
 namespace App\Http\Controllers;
 
+use App\Enums\UserRole;
 use App\Models\Pengguna;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -10,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 class AuthController extends Controller
 {
     // Proses login
-    public function login(Request $request)
+    public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
             'username' => ['required', 'string', 'max:50'],
@@ -25,9 +28,9 @@ class AuthController extends Controller
 
         // Verifikasi status dan password
         if (
-            !$pengguna ||
+            ! $pengguna ||
             strtolower($pengguna->status_akun) !== 'aktif' ||
-            !Hash::check(
+            ! Hash::check(
                 $credentials['password'],
                 $pengguna->password
             )
@@ -38,16 +41,14 @@ class AuthController extends Controller
         }
 
         // Tentukan halaman berdasarkan role
-        $role = strtolower(trim($pengguna->role));
-
-        $dashboard = match ($role) {
-            'admin' => '/admin/dashboard',
-            'kasir' => '/kasir/dashboard',
-            'pemilik', 'pemilik toko', 'pemilik_toko' => '/pemilik/dashboard',
+        $dashboardRoute = match (UserRole::fromNormalized($pengguna->role)) {
+            UserRole::Admin => 'admin.dashboard',
+            UserRole::Kasir => 'kasir.dashboard',
+            UserRole::Pemilik => 'pemilik.dashboard',
             default => null,
         };
 
-        if (!$dashboard) {
+        if ($dashboardRoute === null) {
             throw ValidationException::withMessages([
                 'username' => 'Role akun belum dikonfigurasi.',
             ]);
@@ -63,11 +64,11 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         // Arahkan sesuai role
-        return redirect()->intended($dashboard);
+        return redirect()->route($dashboardRoute);
     }
 
     // Proses logout
-    public function logout(Request $request)
+    public function logout(Request $request): RedirectResponse
     {
         Auth::guard('web')->logout();
 

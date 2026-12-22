@@ -22,15 +22,12 @@ class RiwayatStok extends Model
         'tanggal',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'jumlah_kg' => 'decimal:2',
-            'stok_sebelum' => 'decimal:2',
-            'stok_sesudah' => 'decimal:2',
-            'tanggal' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'jumlah_kg' => 'decimal:2',
+        'stok_sebelum' => 'decimal:2',
+        'stok_sesudah' => 'decimal:2',
+        'tanggal' => 'datetime',
+    ];
 
     public function beras(): BelongsTo
     {

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class KategoriBeras extends Model
 {
@@ -15,13 +16,8 @@ class KategoriBeras extends Model
         'deskripsi',
     ];
 
-    // Relasi ke data beras
-    public function beras()
+    public function beras(): HasMany
     {
-        return $this->hasMany(
-            Beras::class,
-            'id_kategori',
-            'id_kategori'
-        );
+        return $this->hasMany(Beras::class, 'id_kategori', 'id_kategori');
     }
 }
