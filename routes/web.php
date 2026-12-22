@@ -96,7 +96,9 @@ Route::middleware('auth')->group(function () {
             Route::get('/riwayat', [PenjualanController::class, 'riwayat'])
                 ->name('riwayat');
 
-            // Cetak dan Lihat Struk
+            // Catat aksi cetak dan tampilkan struk
+            Route::post('/struk/{penjualan}/cetak', [PenjualanController::class, 'cetakStruk'])
+                ->name('struk.cetak');
             Route::get('/struk/{penjualan}', [PenjualanController::class, 'struk'])
                 ->name('struk');
 

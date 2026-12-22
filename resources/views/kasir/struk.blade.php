@@ -71,16 +71,21 @@
 @endphp
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-print">
-    <a href="#" class="btn btn-outline-secondary btn-sm">
+    <a href="{{ route('kasir.transaksi') }}" class="btn btn-outline-secondary btn-sm">
         <i class="bi bi-arrow-left me-1"></i> Kembali ke Kasir
     </a>
     <div class="d-flex gap-2">
-        <a href="#" class="btn btn-outline-success btn-sm">
+        <a href="{{ route('kasir.riwayat') }}" class="btn btn-outline-success btn-sm">
             <i class="bi bi-clock-history me-1"></i> Riwayat Transaksi
         </a>
-        <button type="button" onclick="window.print()" class="btn btn-rice btn-sm fw-semibold">
-            <i class="bi bi-printer me-1"></i> Cetak Struk
-        </button>
+        @if (isset($trx->id))
+            <form method="POST" action="{{ route('kasir.struk.cetak', $trx->id) }}">
+                @csrf
+                <button type="submit" class="btn btn-rice btn-sm fw-semibold">
+                    <i class="bi bi-printer me-1"></i> Cetak Struk
+                </button>
+            </form>
+        @endif
     </div>
 </div>
 
@@ -168,3 +173,13 @@
     </div>
 </div>
 @endsection
+
+@if (session('cetak_otomatis'))
+    @push('scripts')
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                window.print();
+            });
+        </script>
+    @endpush
+@endif

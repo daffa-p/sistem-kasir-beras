@@ -114,7 +114,7 @@
                             @endif
                         </td>
                         <td class="text-center">
-                            <a href="{{ Route::has('kasir.struk') ? route('kasir.struk') : '#' }}"
+                            <a href="{{ route('kasir.struk', $item->id) }}"
                                class="btn btn-sm btn-outline-success" title="Lihat & Cetak Struk">
                                 <i class="bi bi-printer me-1"></i> Struk
                             </a>

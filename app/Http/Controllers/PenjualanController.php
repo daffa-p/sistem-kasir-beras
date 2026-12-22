@@ -5,12 +5,16 @@ namespace App\Http\Controllers;
 use App\Models\Beras;
 use App\Models\Penjualan;
 use App\Services\PenjualanService;
+use App\Services\StrukService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class PenjualanController extends Controller
 {
-    public function __construct(private readonly PenjualanService $penjualanService) {}
+    public function __construct(
+        private readonly PenjualanService $penjualanService,
+        private readonly StrukService $strukService,
+    ) {}
 
     /**
      * Menampilkan halaman transaksi kasir.
@@ -100,26 +104,26 @@ class PenjualanController extends Controller
         $transaksi = $dataPenjualan->map(function ($item) {
 
             $rincian = $item->detailPenjualan->map(function ($detail) {
-                return $detail->beras->nama_beras .
-                    ' (' . number_format(
+                return $detail->beras->nama_beras.
+                    ' ('.number_format(
                         (float) $detail->jumlah_kg,
                         2,
                         ',',
                         '.'
-                    ) . ' Kg)';
+                    ).' Kg)';
             })->implode(', ');
 
             $totalBerat = $item->detailPenjualan->sum('jumlah_kg');
 
             return (object) [
                 'id' => $item->id_penjualan,
-                'kode' => 'TRX-' . str_pad(
+                'kode' => 'TRX-'.str_pad(
                     $item->id_penjualan,
                     5,
                     '0',
                     STR_PAD_LEFT
                 ),
-                'tanggal' => $item->tanggal->format('d M Y, H:i') . ' WIB',
+                'tanggal' => $item->tanggal->format('d M Y, H:i').' WIB',
                 'pelanggan' => 'Pelanggan Umum',
                 'rincian' => $rincian,
                 'total_berat' => $totalBerat,
@@ -144,18 +148,12 @@ class PenjualanController extends Controller
             'pembayaran.metodePembayaran',
         ]);
 
-        if (
-            strtolower(
-                $penjualan->statusPenjualan->nama_status ?? ''
-            ) !== 'berhasil'
-        ) {
-            abort(404);
-        }
+        $this->pastikanTransaksiBerhasil($penjualan);
 
         $transaksi = (object) [
             'id' => $penjualan->id_penjualan,
 
-            'kode' => 'TRX-' . str_pad(
+            'kode' => 'TRX-'.str_pad(
                 $penjualan->id_penjualan,
                 5,
                 '0',
@@ -188,5 +186,23 @@ class PenjualanController extends Controller
         ];
 
         return view('kasir.struk', compact('transaksi'));
+    }
+
+    public function cetakStruk(Penjualan $penjualan): RedirectResponse
+    {
+        $penjualan->loadMissing('statusPenjualan');
+        $this->pastikanTransaksiBerhasil($penjualan);
+        $this->strukService->catatPermintaanCetak($penjualan);
+
+        return redirect()
+            ->route('kasir.struk', $penjualan->id_penjualan)
+            ->with('cetak_otomatis', true);
+    }
+
+    private function pastikanTransaksiBerhasil(Penjualan $penjualan): void
+    {
+        if (strtolower($penjualan->statusPenjualan->nama_status ?? '') !== 'berhasil') {
+            abort(404);
+        }
     }
 }
