@@ -21,6 +21,20 @@ class NavigationMenuTest extends TestCase
         $this->assertSame('pemilik.dashboard', $menu->forRole(UserRole::Pemilik)[0]->activeRoute);
     }
 
+    public function test_admin_stock_navigation_uses_the_registered_routes(): void
+    {
+        $items = collect(app(NavigationMenu::class)->forRole(UserRole::Admin));
+
+        $this->assertSame(
+            route('admin.stok.index'),
+            $items->firstWhere('label', 'Manajemen Stok')->url,
+        );
+        $this->assertSame(
+            route('admin.riwayat-stok.index'),
+            $items->firstWhere('label', 'Riwayat Stok')->url,
+        );
+    }
+
     public function test_missing_provider_throws_an_explicit_exception(): void
     {
         $menu = new NavigationMenu([]);

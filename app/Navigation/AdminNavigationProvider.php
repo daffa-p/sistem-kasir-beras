@@ -16,9 +16,8 @@ final class AdminNavigationProvider implements NavigationProvider
     {
         return [
             new NavigationItem('Dashboard Admin', route('admin.dashboard'), 'bi bi-speedometer2', 'admin.dashboard'),
-            new NavigationItem('Data Beras', '#', 'bi bi-box-seam'),
-            new NavigationItem('Manajemen Stok', '#', 'bi bi-arrow-left-right'),
-            new NavigationItem('Data Supplier', '#', 'bi bi-truck'),
+            new NavigationItem('Manajemen Stok', route('admin.stok.index'), 'bi bi-arrow-left-right', 'admin.stok.*'),
+            new NavigationItem('Riwayat Stok', route('admin.riwayat-stok.index'), 'bi bi-clock-history', 'admin.riwayat-stok.*'),
             new NavigationItem('Manajemen Pengguna', route('admin.pengguna.index'), 'bi bi-people', 'admin.pengguna.*'),
         ];
     }
