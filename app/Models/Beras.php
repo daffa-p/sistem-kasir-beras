@@ -22,6 +22,11 @@ class Beras extends Model
         'status_beras',
     ];
 
+    protected $casts = [
+        'harga_per_kg' => 'decimal:2',
+        'stok_kg' => 'decimal:2',
+    ];
+
     // Relasi ke kategori
     public function kategori()
     {
@@ -31,19 +36,6 @@ class Beras extends Model
             'id_kategori'
         );
     }
-
-    // Relasi ke riwayat stok
-    public function riwayatStok()
-    {
-        return $this->hasMany(
-            RiwayatStok::class,
-            'id_beras',
-            'id_beras'
-        );
-    protected $casts = [
-        'harga_per_kg' => 'decimal:2',
-        'stok_kg' => 'decimal:2',
-    ];
 
     public function supplier(): BelongsTo
     {
@@ -60,6 +52,7 @@ class Beras extends Model
         return $this->hasMany(DetailPenjualan::class, 'id_beras', 'id_beras');
     }
 
+    // Relasi ke riwayat stok
     public function riwayatStok(): HasMany
     {
         return $this->hasMany(RiwayatStok::class, 'id_beras', 'id_beras');
