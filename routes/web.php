@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\PenjualanController;
 use Illuminate\Support\Facades\Route;
@@ -103,6 +104,9 @@ Route::middleware('auth')->group(function () {
 
             Route::get('/dashboard', [DashboardController::class, 'pemilik'])
                 ->name('pemilik.dashboard');
+            
+             Route::get('/laporan', [LaporanController::class, 'index'])
+            ->name('pemilik.laporan');
 
         });
 
