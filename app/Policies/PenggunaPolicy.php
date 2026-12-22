@@ -41,9 +41,4 @@ class PenggunaPolicy
     {
         return $this->isActiveAdmin($actor);
     }
-
-    public function delete(Pengguna $actor, Pengguna $target): bool
-    {
-        return $this->isActiveAdmin($actor);
-    }
 }

@@ -162,25 +162,4 @@ class PenggunaController extends Controller
 
         return back()->with('success', "Status akun {$updated->nama} berhasil diubah menjadi {$statusLabel}.");
     }
-
-    /**
-     * Menghapus pengguna jika tidak dipakai akun sendiri dan tidak memiliki histori.
-     */
-    public function destroy(Request $request, Pengguna $pengguna): RedirectResponse
-    {
-        $this->authorize('delete', $pengguna);
-
-        try {
-            $this->penggunaService->delete(
-                $pengguna,
-                $request->user()?->id_pengguna,
-            );
-        } catch (DomainException $exception) {
-            return back()->with('error', $exception->getMessage());
-        }
-
-        return redirect()
-            ->route('admin.pengguna.index')
-            ->with('success', 'Data pengguna berhasil dihapus.');
-    }
 }

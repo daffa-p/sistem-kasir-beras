@@ -41,11 +41,6 @@ interface PenggunaRepositoryInterface
     public function update(Pengguna $pengguna, array $attributes): Pengguna;
 
     /**
-     * Menghapus record pengguna secara permanen.
-     */
-    public function delete(Pengguna $pengguna): bool;
-
-    /**
      * Memeriksa apakah pengguna pernah mencatat transaksi penjualan.
      */
     public function hasTransactionHistory(int $idPengguna): bool;

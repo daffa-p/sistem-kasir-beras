@@ -30,7 +30,12 @@ class EloquentPenggunaRepository implements PenggunaRepositoryInterface
 
     public function paginateWithFilters(array $filters = [], int $perPage = 10): LengthAwarePaginator
     {
-        $query = Pengguna::query()->select(self::SAFE_COLUMNS);
+        $query = Pengguna::query()
+            ->select(self::SAFE_COLUMNS)
+            ->withExists([
+                'penjualan as memiliki_riwayat_penjualan',
+                'riwayatStok as memiliki_riwayat_stok',
+            ]);
 
         $search = isset($filters['search']) ? trim((string) $filters['search']) : '';
         if ($search !== '') {
@@ -104,11 +109,6 @@ class EloquentPenggunaRepository implements PenggunaRepositoryInterface
         $pengguna->update($attributes);
 
         return $this->findById((int) $pengguna->id_pengguna) ?? $pengguna->fresh()->makeHidden(['password', 'remember_token']);
-    }
-
-    public function delete(Pengguna $pengguna): bool
-    {
-        return (bool) $pengguna->delete();
     }
 
     public function hasTransactionHistory(int $idPengguna): bool
